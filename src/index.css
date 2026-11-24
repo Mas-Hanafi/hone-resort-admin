@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+/* One theme with the website (www.hone.example): Inter + Cinzel, gold #D4AF37 on black #1c1c1c,
+   warm paper background. stone-900 is remapped to the brand black so every dark accent matches. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cinzel", ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-gold: #d4af37;
+  --color-gold-soft: #d4af37;
+  --color-gold-dark: #8a6d00;
+  --color-ink: #1c1c1c;
+  --color-paper: #f7f6f2;
+  --color-stone-900: #1c1c1c;
+}
+
+:root { color-scheme: light; }
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: #f7f6f2;
+  color: #262626;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* slim scrollbar */
+* { scrollbar-width: thin; scrollbar-color: #d6d3d1 transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 4px; }
+
+input, textarea, select { font-family: inherit; }
+/* phones: 16px fields so iOS Safari doesn't zoom the page on focus */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 16px; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* opacity only: an animated/forwarded transform on a page wrapper becomes the containing block for
+   position:fixed descendants and traps modals / sheets inside it */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-toast { animation: toast-in 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.animate-fade { animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-sheet { animation: sheet-up 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.animate-backdrop { animation: backdrop-in 0.2s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-toast, .animate-fade, .animate-sheet, .animate-backdrop { animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}
+
+/* react-day-picker, H One gold theme (same as the website's .rdp-hone) */
+.rdp-hone {
+  --rdp-accent-color: #d4af37;
+  --rdp-accent-background-color: rgba(212, 175, 55, 0.12);
+  --rdp-range_middle-background-color: rgba(212, 175, 55, 0.12);
+  --rdp-range_middle-color: #1c1c1c;
+  --rdp-range_start-date-background-color: #d4af37;
+  --rdp-range_end-date-background-color: #d4af37;
+  --rdp-range_start-color: #fff;
+  --rdp-range_end-color: #fff;
+  --rdp-today-color: #8a6d00;
+  --rdp-day-height: 46px;
+  --rdp-day-width: 42px;
+  --rdp-day_button-height: 44px;
+  --rdp-day_button-width: 40px;
+  --rdp-day_button-border-radius: 4px;
+  --rdp-selected-border: 2px solid #d4af37;
+  font-family: inherit;
+  font-size: 13px;
+}
+.rdp-hone .rdp-month_caption { font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #1c1c1c; padding-bottom: 0.75rem; }
+.rdp-hone .rdp-weekday { font-size: 9px; font-weight: 400; color: #a3a3a3; text-transform: uppercase; letter-spacing: 0.08em; }
+.rdp-hone .rdp-day { font-size: 12px; font-weight: 300; color: #a3a3a3; }
+.rdp-hone .rdp-day:not(.rdp-disabled) .rdp-day_button { font-size: 13px; font-weight: 600; color: #1c1c1c; }
+.rdp-hone .rdp-day_button { flex-direction: column; }
+.rdp-hone .rdp-daynum { line-height: 1; }
+.rdp-hone .rdp-price { display: block; margin-top: 3px; font-size: 9px; font-weight: 400; line-height: 1; color: #8a6d00; }
+.rdp-hone .rdp-day_button.rdp-libur .rdp-daynum { color: #dc2626; }
+.rdp-hone .rdp-day_button.rdp-cuti .rdp-daynum { color: #ea580c; }
+/* selected check-in / check-out = gold block (like the website); nights in between = light gold band */
+.rdp-hone .rdp-selected .rdp-day_button { background-color: #d4af37 !important; border: none !important; border-radius: 4px; font-weight: 700; }
+.rdp-hone .rdp-range_middle { background-color: rgba(212, 175, 55, 0.14); }
+.rdp-hone .rdp-range_middle .rdp-day_button { background-color: transparent !important; }
+.rdp-hone .rdp-range_middle .rdp-daynum { color: #1c1c1c !important; }
+.rdp-hone .rdp-day_button:focus-visible { outline: 2px solid #d4af37; outline-offset: 1px; }
+.rdp-hone .rdp-selected:not(.rdp-range_middle) .rdp-daynum, .rdp-hone .rdp-selected:not(.rdp-range_middle) .rdp-price,
+.rdp-hone .rdp-range_start .rdp-day_button, .rdp-hone .rdp-range_end .rdp-day_button,
+.rdp-hone .rdp-range_start .rdp-daynum, .rdp-hone .rdp-range_end .rdp-daynum,
+.rdp-hone .rdp-range_start .rdp-price, .rdp-hone .rdp-range_end .rdp-price { color: #fff !important; }
+.rdp-hone .rdp-chevron { fill: #8a6d00; }
+/* single-date fields: no price row, smaller cells */
+.rdp-hone.rdp-compact { --rdp-day-height: 38px; --rdp-day-width: 38px; --rdp-day_button-height: 36px; --rdp-day_button-width: 36px; }
+.rdp-hone .rdp-months { display: flex; flex-wrap: nowrap; gap: 2rem; }
+@media (max-width: 767px) {
+  /* one full-width month in the bottom sheet, day cells >= 40px */
+  .rdp-hone, .rdp-hone.rdp-compact {
+    --rdp-day-width: min(calc((100vw - 2rem) / 7), 60px);
+    --rdp-day-height: 48px;
+    --rdp-day_button-width: calc(min(calc((100vw - 2rem) / 7), 60px) - 2px);
+    --rdp-day_button-height: 46px;
+    --rdp-nav_button-width: 2.75rem;
+    --rdp-nav_button-height: 2.75rem;
+    --rdp-nav-height: 2.75rem;
+  }
+  .rdp-hone.rdp-compact { --rdp-day-height: 44px; --rdp-day_button-height: 42px; }
+  .rdp-hone .rdp-months { flex-direction: column; gap: 1.5rem; max-width: none; width: 100%; }
+  .rdp-hone .rdp-month, .rdp-hone .rdp-month_grid { width: 100%; }
+  .rdp-hone .rdp-month_caption { font-size: 12px; }
+  .rdp-hone .rdp-weekday { font-size: 10px; }
+}
