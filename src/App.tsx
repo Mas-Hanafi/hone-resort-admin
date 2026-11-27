@@ -49,7 +49,7 @@ type Tab = { key: string; label: string; desc: string; icon: Icon; el: React.Rea
 function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <img src="/logo-mark.png" alt="" className="h-9 w-auto max-md:h-8" />
+      <img src="/logo-mark.svg" alt="" className="h-9 w-auto max-md:h-8" />
       <div className="leading-tight">
         <div className="font-serif text-[13px] font-semibold tracking-[0.08em] text-ink">H One Resort</div>
         <div className={`flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide ${isProduction ? 'text-emerald-600' : 'text-amber-600'}`}>

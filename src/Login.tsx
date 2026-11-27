@@ -186,7 +186,7 @@ export function SetPassword({ onDone }: { onDone: () => void }) {
       <div className="animate-fade w-full max-w-sm">
         <div className="mb-3 flex justify-end"><LangSwitch /></div>
         <div className="mb-6 flex flex-col items-center gap-3">
-          <img src="/logo-mark.png" alt="H One Resort" className="h-14 w-auto" />
+          <img src="/logo-mark.svg" alt="H One Resort" className="h-14 w-auto" />
           <h1 className="text-xl font-semibold tracking-tight text-stone-900">{selesai ? tr('Password berhasil diganti', 'Password changed successfully') : tr('Buat password baru', 'Create a new password')}</h1>
         </div>
         {selesai ? (

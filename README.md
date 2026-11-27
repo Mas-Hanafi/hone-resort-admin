@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/hone-wordmark-white.svg">
+    <img src="docs/brand/hone-wordmark-black.svg" alt="H'ONE" height="48">
+  </picture>
+</p>
+
 # H One Resort admin panel
 
 The back office for the [H One Resort website and booking engine](https://github.com/Mas-Hanafi/hone-resort-website). Owners, sales staff and front office staff use it to set prices, manage bookings, issue vouchers and edit the content that appears on the public site.
@@ -64,3 +71,7 @@ api/
 - The screens were built against a staging Supabase project and clicked through by hand. There is no automated UI test suite.
 - Only the R2 signer has a script check. Everything else depends on the database functions from the website repository.
 - The Indonesian labels in the code (`Kalender`, `Inventori`, `Riwayat`) are the product's working language.
+
+## License
+
+Code: [MIT](LICENSE). The H'ONE name and logo are the project's brand identity and are not covered by the MIT license; forks should use their own name and logo.
