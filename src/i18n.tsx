@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 
 /** Admin language (ID default, EN optional). Strings stay next to the code as pairs:
  *    const { tr } = useLang();  tr('Simpan', 'Save')
- *  ponytail: inline pairs instead of key files, so every module owns its own copy. */
+ *  Inline Indonesian/English pairs keep copy co-located with each module. */
 export type Lang = 'id' | 'en'
 const KEY = 'hone_admin_lang'
 

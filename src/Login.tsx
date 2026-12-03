@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Lock, EnvelopeSimple, Eye, EyeSlash, CheckCircle, Circle } from '@phosphor-icons/react'
-import { supabase, isProduction } from './supabase'
+import { supabase, isProduction, isDemoMode } from './supabase'
+import { DEMO_ADMIN_ACCOUNTS, DEMO_ADMIN_PASSWORD, type DemoAdminRole } from './demoSupabase'
 import { Button } from './ui'
 import { toast } from './toast'
 import { useLang, LangSwitch } from './i18n'
@@ -28,7 +29,17 @@ export default function Login({ notice, initialLupa = false, onBack }: LoginProp
       : ['Gagal masuk. Periksa koneksi internet Anda lalu coba lagi.', 'Unable to sign in. Check your internet connection and try again.'])
   }
 
-  // reset link goes to the login address; @hone.example mail is forwarded to the reservations Gmail
+  async function signInDemo(role: DemoAdminRole) {
+    const acc = DEMO_ADMIN_ACCOUNTS.find((a) => a.role === role)
+    if (!acc) return
+    setErr(null)
+    setLoading(true)
+    const { error } = await supabase.auth.signInWithPassword({ email: acc.email, password: DEMO_ADMIN_PASSWORD })
+    setLoading(false)
+    if (error) setErr(['Gagal masuk mode demo.', 'Unable to sign in to demo mode.'])
+  }
+
+  // reset link goes to the login address
   async function kirimReset(e: React.FormEvent) {
     e.preventDefault()
     setErr(null)
@@ -51,8 +62,8 @@ export default function Login({ notice, initialLupa = false, onBack }: LoginProp
           <img src="/logo.png" alt="H One Resort" className="h-28 w-auto" />
           <div className="text-center">
             <h1 className="text-sm font-semibold uppercase tracking-[0.2em] text-stone-500">{tr('Panel Admin', 'Admin Panel')}</h1>
-            <p className={`mt-0.5 flex items-center justify-center gap-1 text-[11px] font-medium uppercase tracking-wide ${isProduction ? 'text-red-600' : 'text-amber-600'}`}>
-              <span className={`size-1.5 rounded-full ${isProduction ? 'bg-red-500' : 'bg-amber-500'}`} /> {isProduction ? tr('Production — Website Live', 'Production — Live Website') : tr('Lingkungan Staging', 'Staging Environment')}
+            <p className={`mt-0.5 flex items-center justify-center gap-1 text-[11px] font-medium uppercase tracking-wide ${isDemoMode ? 'text-amber-600' : isProduction ? 'text-red-600' : 'text-amber-600'}`}>
+              <span className={`size-1.5 rounded-full ${isDemoMode ? 'bg-amber-500' : isProduction ? 'bg-red-500' : 'bg-amber-500'}`} /> {isDemoMode ? tr('Mode Demo Interaktif · Data Sintetis', 'Interactive Demo Mode · Synthetic Data') : isProduction ? tr('Production — Website Live', 'Production — Live Website') : tr('Lingkungan Staging', 'Staging Environment')}
             </p>
           </div>
         </div>
@@ -61,7 +72,7 @@ export default function Login({ notice, initialLupa = false, onBack }: LoginProp
         {lupa ? (
           <form onSubmit={kirimReset} className="space-y-3 rounded-2xl bg-white p-6 shadow-xl shadow-stone-900/5 ring-1 ring-stone-200/70">
             <p className="text-sm text-stone-600">{tr('Masukkan email login Anda. Kami akan mengirimkan link untuk membuat password baru.', 'Enter your login email. We will send you a link to create a new password.')}</p>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@hone.example"
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@hone-resort.id"
               className="w-full rounded-lg border border-stone-200 bg-stone-50/50 px-3 py-2.5 text-sm outline-none focus:border-gold focus:bg-white focus:ring-2 focus:ring-gold/15" />
             {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{tr(...err)}</p>}
             <Button type="submit" loading={loading} className="w-full py-2.5">{tr('Kirim link reset', 'Send reset link')}</Button>
@@ -99,10 +110,32 @@ export default function Login({ notice, initialLupa = false, onBack }: LoginProp
           </label>
           {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{tr(...err)}</p>}
           <Button type="submit" loading={loading} className="w-full py-2.5">{tr('Masuk', 'Sign in')}</Button>
-          <button type="button" onClick={() => { setLupa(true); setErr(null) }} className="w-full text-center text-xs text-stone-500 hover:text-stone-800">{tr('Lupa password?', 'Forgot password?')}</button>
+          {!isDemoMode && (
+            <button type="button" onClick={() => { setLupa(true); setErr(null) }} className="w-full text-center text-xs text-stone-500 hover:text-stone-800">{tr('Lupa password?', 'Forgot password?')}</button>
+          )}
+          {isDemoMode && (
+            <div className="mt-4 space-y-2 border-t border-stone-200 pt-4">
+              <p className="text-xs font-semibold text-stone-700">{tr('Masuk Cepat Demo (1-Klik)', 'Quick Demo Sign-In (1-Click)')}</p>
+              {DEMO_ADMIN_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.role}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void signInDemo(acc.role)}
+                  className="flex w-full items-center justify-between rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-left transition hover:border-gold hover:bg-amber-50/40 disabled:opacity-50"
+                >
+                  <span>
+                    <span className="block text-xs font-semibold text-stone-900">{tr(...acc.label)}</span>
+                    <span className="block text-[11px] text-stone-500">{tr(...acc.desc)}</span>
+                  </span>
+                  <span className="ml-2 shrink-0 rounded-lg bg-stone-900 px-2 py-1 text-[10px] font-semibold text-gold-soft">{tr('Masuk', 'Enter')}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </form>
         )}
-        <p className="mt-4 text-center text-[11px] text-stone-400">{isProduction ? tr('Perubahan di sini langsung tayang di website live', 'Changes made here go live on the website immediately') : tr('Data staging — bukan data website live', 'Staging data — not live website data')}</p>
+        <p className="mt-4 text-center text-[11px] text-stone-400">{isDemoMode ? tr('Data demo sintetis — aman untuk eksplorasi fitur', 'Synthetic demo data — safe for exploring all features') : isProduction ? tr('Perubahan di sini langsung tayang di website live', 'Changes made here go live on the website immediately') : tr('Data staging — bukan data website live', 'Staging data — not live website data')}</p>
       </div>
     </div>
   )

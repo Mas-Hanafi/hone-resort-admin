@@ -9,7 +9,7 @@ import { toast } from './toast'
 import { useLang, trNow, currentLang } from './i18n'
 
 /** Notification center: the latest 30 booking_events for every staff account, live via Realtime.
- *  ponytail: one module-level store (ref-counted) so the phone bell and the desktop bell share a single
+ *  Shared ref-counted store so mobile and desktop notification bells share a single
  *  channel and a single set of toasts; each bell only owns its own open/closed panel. */
 
 type D = Record<string, unknown>

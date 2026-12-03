@@ -2,7 +2,7 @@ import { Presentation } from '@phosphor-icons/react'
 import KontenList from './KontenList'
 import { useLang } from '../i18n'
 
-const WEB = (import.meta.env.VITE_WEB_URL as string | undefined)?.replace(/\/$/, '') ?? 'https://www.hone.example'
+const WEB = (import.meta.env.VITE_WEB_URL as string | undefined)?.replace(/\/$/, '') ?? 'https://hone-resort-website.vercel.app'
 
 // Meeting packages: homepage cards + /meetings page on the website
 export default function Meeting() {

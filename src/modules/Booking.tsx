@@ -11,7 +11,7 @@ import { fetchCalendarRange, fetchHariLibur } from './kalender/api'
 import type { CalendarCell } from './kalender/types'
 import type { Libur } from './kalender/helpers'
 
-const WEB_URL = (import.meta.env.VITE_WEB_URL || 'https://www.hone.example').replace(/\/$/, '')
+const WEB_URL = (import.meta.env.VITE_WEB_URL || 'https://hone-resort-website.vercel.app').replace(/\/$/, '')
 // roomName: src/rooms.ts
 const rupiahL = (n: number, locale: string) => 'Rp' + Number(n).toLocaleString(locale)
 const tglL = (s: string, locale: string) => new Date(s + 'T00:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })

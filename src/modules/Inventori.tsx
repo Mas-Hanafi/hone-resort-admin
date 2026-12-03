@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CaretLeft, CaretRight, Prohibit } from '@phosphor-icons/react'
 import { supabase } from '../supabase'
 import { toast } from '../toast'
@@ -36,7 +36,7 @@ export default function Inventori() {
   const first = days[0], last = days[days.length - 1]
   const today = ymd(new Date())
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true)
     const [inv, bk] = await Promise.all([
       supabase.from('inventori').select('tanggal,room_code,allotment,stop_sell').gte('tanggal', first).lte('tanggal', last),
@@ -53,8 +53,8 @@ export default function Inventori() {
       for (const d of days) if (d >= b.checkin && d < b.checkout) u[key(d, b.room_code)] = (u[key(d, b.room_code)] ?? 0) + b.jumlah_kamar
     }
     setCells(c); setSaved(c); setUsed(u); setLoading(false)
-  }
-  useEffect(() => { load() }, [first])
+  }, [days, first, last])
+  useEffect(() => { void load() }, [load])
 
   const get = (d: string, r: string) => cells[key(d, r)] ?? { allotment: 0, stop_sell: false }
   const isDirty = (k: string) => {

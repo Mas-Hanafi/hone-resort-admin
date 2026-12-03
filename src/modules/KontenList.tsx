@@ -14,8 +14,9 @@ type Row = Record<string, any> & { id: string; title: string; image: string | nu
 
 const area = 'mt-1 w-full resize-y rounded-[10px] border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800 outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20'
 const lab = 'text-[11px] font-medium text-stone-500'
-const thumb = (url: string) => url.startsWith('https://images.hone.example/')
-  ? `https://res.cloudinary.com/YOUR_CLOUD_NAME/image/fetch/f_auto,q_auto,w_400/${url}` : url
+const CLOUD_NAME = (import.meta.env.VITE_CLOUDINARY_CLOUD as string | undefined)?.trim()
+const thumb = (url: string) =>
+  CLOUD_NAME && /^https?:\/\//i.test(url) ? `https://res.cloudinary.com/${CLOUD_NAME}/image/fetch/f_auto,q_auto,w_400/${url}` : url
 
 export default function KontenList({ table, kategori, icon, fields, uppercase, intro, linkOf }: {
   table: 'signature_experiences' | 'meeting_packages'

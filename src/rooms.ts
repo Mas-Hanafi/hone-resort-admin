@@ -1,7 +1,7 @@
 import { supabase } from './supabase'
 
 /** Room types from `room_type` (managed in menu Kamar). ROOMS = active types in display order.
- *  ponytail: module-level list filled in place by loadRooms() before the admin renders, so every module that
+ *  Module-level cache populated by loadRooms() before rendering, so every module that
  *  imports ROOMS stays a plain import; menu Kamar calls loadRooms() again after a change. */
 export const ROOMS: { code: string; name: string }[] = []
 const NAMES: Record<string, string> = {} // includes inactive types, for old bookings

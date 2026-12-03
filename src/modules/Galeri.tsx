@@ -22,8 +22,9 @@ const KAT_LABEL: Record<string, [string, string]> = {
   'Aerial Photos': ['Foto Udara', 'Aerial Photos'],
   Others: ['Lainnya', 'Others'],
 }
+const CLOUD_NAME = (import.meta.env.VITE_CLOUDINARY_CLOUD as string | undefined)?.trim()
 const thumb = (url: string) =>
-  url.startsWith('https://images.hone.example/') ? `https://res.cloudinary.com/YOUR_CLOUD_NAME/image/fetch/f_auto,q_auto,w_400/${url}` : url
+  CLOUD_NAME && /^https?:\/\//i.test(url) ? `https://res.cloudinary.com/${CLOUD_NAME}/image/fetch/f_auto,q_auto,w_400/${url}` : url
 const byOrder = (a: Row, b: Row) => a.urutan - b.urutan || String(a.id).localeCompare(String(b.id))
 const catOf = (r: Row) => r.kategori ?? '—'
 

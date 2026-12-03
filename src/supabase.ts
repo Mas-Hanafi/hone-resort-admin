@@ -1,10 +1,16 @@
 import { createClient } from '@supabase/supabase-js'
+import { createDemoSupabase } from './demoSupabase'
 
-const url = import.meta.env.VITE_SUPABASE_URL
-const key = import.meta.env.VITE_SUPABASE_KEY
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim()
+const key = (import.meta.env.VITE_SUPABASE_KEY as string | undefined)?.trim()
+const demoFlag = import.meta.env.VITE_DEMO_MODE === 'true'
 
-if (!url || !key) throw new Error('VITE_SUPABASE_URL / VITE_SUPABASE_KEY belum diisi di .env.local')
+export const isDemoMode = demoFlag && (!url || !key)
 
-export const supabase = createClient(url, key)
+if (!isDemoMode && (!url || !key)) {
+  throw new Error('VITE_SUPABASE_URL / VITE_SUPABASE_KEY belum diisi di .env.local')
+}
 
-export const isProduction = url.includes('YOUR-PROD-REF')
+export const supabase = isDemoMode ? createDemoSupabase() : createClient(url!, key!)
+
+export const isProduction = !isDemoMode && import.meta.env.VITE_ENV === 'production'

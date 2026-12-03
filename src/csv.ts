@@ -1,11 +1,15 @@
 import { trNow } from './i18n'
 
-/** CSV download for Excel / Google Sheets: UTF-8 with BOM, every cell quoted. */
+/** CSV download for Excel / Google Sheets: UTF-8 with BOM, quoted, and OWASP formula-injection safe. */
 export function downloadCsv(name: string, head: string[], rows: unknown[][]) {
-  const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
+  const cell = (v: unknown) => {
+    const raw = String(v ?? '')
+    const safe = /^[\t\r ]*[=+\-@|]/.test(raw) && Number.isNaN(Number(raw)) ? `'${raw}` : raw
+    return `"${safe.replace(/"/g, '""')}"`
+  }
   const csv = [head, ...rows].map((l) => l.map(cell).join(',')).join('\n')
   const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }))
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }))
   a.download = `${name}.csv`
   a.click()
   URL.revokeObjectURL(a.href)

@@ -5,7 +5,7 @@ import {
   Bed, Sparkle, Presentation, Images, GearSix, SignOut, Receipt, CalendarDots, ClockCounterClockwise, Ticket, ChartBar, DoorOpen, List,
 } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
-import { supabase, isProduction } from './supabase'
+import { supabase, isProduction, isDemoMode } from './supabase'
 import { Toaster } from './toast'
 import Login, { SetPassword } from './Login'
 import Kamar from './modules/Kamar'
@@ -52,8 +52,8 @@ function Brand() {
       <img src="/logo-mark.svg" alt="" className="h-9 w-auto max-md:h-8" />
       <div className="leading-tight">
         <div className="font-serif text-[13px] font-semibold tracking-[0.08em] text-ink">H One Resort</div>
-        <div className={`flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide ${isProduction ? 'text-emerald-600' : 'text-amber-600'}`}>
-          <span className={`size-1.5 rounded-full ${isProduction ? 'bg-emerald-500' : 'bg-amber-500'}`} />{isProduction ? 'Production' : 'Staging'}
+        <div className={`flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide ${isDemoMode ? 'text-amber-600' : isProduction ? 'text-emerald-600' : 'text-amber-600'}`}>
+          <span className={`size-1.5 rounded-full ${isDemoMode ? 'bg-amber-500' : isProduction ? 'bg-emerald-500' : 'bg-amber-500'}`} />{isDemoMode ? 'Mode Demo' : isProduction ? 'Production' : 'Staging'}
         </div>
       </div>
     </div>
@@ -116,12 +116,26 @@ export default function App() {
   // room types (menu Kamar) are needed by most modules, so load them before showing any
   const [rooms, setRooms] = useState<'loading' | 'ok' | string>('loading')
   const userId = session?.user.id
-  // role decides which menus show (the database enforces the same rules)
+  // role decides which menus show (the database enforces the same rules; non-admins are blocked)
   const [role, setRole] = useState<string | null>(null)
+  const [roleReady, setRoleReady] = useState(false)
   useEffect(() => {
-    if (!userId) return
-    loadRooms().then(() => setRooms('ok')).catch((e) => setRooms(e.message ?? ''))
-    supabase.rpc('admin_role').then(({ data }) => setRole((data as string | null) ?? null))
+    if (!userId) {
+      setRole(null)
+      setRoleReady(false)
+      setRooms('loading')
+      return
+    }
+    let cancelled = false
+    setRoleReady(false)
+    loadRooms().then(() => { if (!cancelled) setRooms('ok') }).catch((e) => { if (!cancelled) setRooms(e.message ?? '') })
+    supabase.rpc('admin_role').then(({ data }) => {
+      if (!cancelled) {
+        setRole((data as string | null) ?? null)
+        setRoleReady(true)
+      }
+    })
+    return () => { cancelled = true }
   }, [userId])
 
   useEffect(() => {
@@ -154,8 +168,26 @@ export default function App() {
   if (session && recovery) return (<><SetPassword onDone={() => setRecovery(false)} /><Toaster /></>)
   if (!session) return (<><Login /><Toaster /></>)
 
-  if (rooms !== 'ok')
-    return <div className="grid h-full place-items-center text-sm text-stone-400">{rooms === 'loading' ? tr('Memuat…', 'Loading…') : rooms || tr('Gagal memuat tipe kamar', 'Failed to load room types')}</div>
+  if (rooms !== 'ok' || !roleReady)
+    return <div className="grid h-full place-items-center text-sm text-stone-400">{rooms === 'loading' || !roleReady ? tr('Memuat…', 'Loading…') : rooms || tr('Gagal memuat tipe kamar', 'Failed to load room types')}</div>
+
+  if (!role) {
+    return (
+      <div className="grid h-full place-items-center bg-stone-100 p-4">
+        <div className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 text-center shadow-xl ring-1 ring-stone-200/70">
+          <h1 className="font-serif text-lg font-semibold text-ink">{tr('Akses ditolak', 'Access denied')}</h1>
+          <p className="text-sm text-stone-600">{tr('Akun ini tidak terdaftar sebagai admin H One Resort. Hubungi owner untuk mendaftarkan peran Anda.', 'This account is not registered as an H One Resort admin. Contact the owner to assign your role.')}</p>
+          <button
+            type="button"
+            onClick={() => supabase.auth.signOut()}
+            className="w-full rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-stone-800"
+          >
+            {tr('Keluar', 'Sign out')}
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   // website content menus (Galeri, Meeting, Signature) are for the owner only
   const visibleTabs: Tab[] = TABS.filter((t) => role === 'owner' || !OWNER_ONLY.has(t.key)).map((t) => ({ ...t, label: tr(...t.label), desc: tr(...t.desc) }))

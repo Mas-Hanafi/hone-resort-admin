@@ -20,7 +20,7 @@ export type Row = {
 }
 type Attempt = { booking_id: string; status: string; created_at: string; channel: string | null; service: string | null; acquirer: string | null }
 
-const LIMIT = 1000 // ponytail: newest 1000 bookings in the browser; move filters server-side if it ever grows past that
+const LIMIT = 1000 // Latest 1000 bookings loaded in the browser
 // roomName: src/rooms.ts
 const rupiahL = (n: number, locale: string) => 'Rp' + Number(n).toLocaleString(locale)
 const tglL = (s: string, locale: string) => new Date(s + 'T00:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
